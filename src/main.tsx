@@ -34,6 +34,7 @@ import {
   transition,
 } from './study'
 import { load, update } from './db'
+import { applyStep, recordStep, stepFor } from './timerJournal'
 import { Goals, NewSubject, Note, Settings, EditSession } from './forms'
 import { Fields, Actions, Modal, ManualButton, DateNav } from './common'
 import { GoalsCard, Progress, Sessions } from './reports'
@@ -88,6 +89,8 @@ function App() {
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(!navigator.onLine)
   const timeout = useRef<number>(0)
+  const revision = useRef(0)
+  const [syncing, setSyncing] = useState(false)
   const close = () => setModal(null)
   const notify = (text: string) => {
     setMessage(text)
@@ -102,14 +105,28 @@ function App() {
     )
   useEffect(() => {
     const refresh = () => {
+      // Starting a read as Chrome freezes a hidden tab can block the PWA writer.
+      if (document.visibilityState === 'hidden') return
+      const current = ++revision.current
       setNow(Date.now())
-      load().then(setData).catch(fail)
+      load()
+        .then((fresh) => {
+          if (current === revision.current) {
+            setData(fresh)
+            setSyncing(false)
+          }
+        })
+        .catch((e) => {
+          if (current === revision.current) fail(e)
+        })
     }
     const online = () => setOffline(!navigator.onLine)
     refresh()
     broadcast?.addEventListener('message', refresh)
     document.addEventListener('visibilitychange', refresh)
     window.addEventListener('focus', refresh)
+    document.addEventListener('resume', refresh)
+    window.addEventListener('pageshow', refresh)
     window.addEventListener('online', online)
     window.addEventListener('offline', online)
     const id = setInterval(
@@ -125,6 +142,8 @@ function App() {
       broadcast?.removeEventListener('message', refresh)
       document.removeEventListener('visibilitychange', refresh)
       window.removeEventListener('focus', refresh)
+      document.removeEventListener('resume', refresh)
+      window.removeEventListener('pageshow', refresh)
       window.removeEventListener('online', online)
       window.removeEventListener('offline', online)
     }
@@ -136,17 +155,21 @@ function App() {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [modal])
-  const save = async (change: (d: Data) => void, text?: string) => {
+  const save = async (change: (d: Data) => void, text?: string, journaled = false) => {
+    const current = ++revision.current
     // A reload while the transaction is open can abort the write.
     const protectWrite = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = true
     }
-    window.addEventListener('beforeunload', protectWrite)
+    if (!journaled) window.addEventListener('beforeunload', protectWrite)
     try {
       const fresh = await update(change)
-      setData(fresh)
-      setNow(Date.now())
+      if (current === revision.current) {
+        setData(fresh)
+        setNow(Date.now())
+        setSyncing(false)
+      }
       broadcast?.postMessage('change')
       if (text) notify(text)
       return true
@@ -187,6 +210,37 @@ function App() {
   const props = { data, save, close }
   const action = async (type: Action) => {
     const at = Date.now()
+    if (active && (type === 'pause' || type === 'resume' || type === 'finish')) {
+      const step = stepFor(active, type, at)
+      const preview = { ...data, active: structuredClone(active), sessions: [...data.sessions] }
+      try {
+        if (!applyStep(preview, step)) return
+      } catch (e) {
+        fail(e)
+        return
+      }
+      const logged = recordStep(step)
+      if (logged) {
+        setData(preview)
+        setNow(at)
+        setSyncing(true)
+        if (type === 'finish') setFocus(false)
+      }
+      // IndexedDB replays the journal in the same transaction as every change.
+      // When storage is restricted, apply the step directly to IndexedDB.
+      const saved = await save(
+        (d) => {
+          if (!logged) applyStep(d, step)
+        },
+        undefined,
+        logged,
+      )
+      if (saved && type === 'finish') {
+        setFocus(false)
+        notify('Sessão salva!')
+      }
+      return
+    }
     let changed = false
     if (
       await save((d) => {
@@ -194,9 +248,8 @@ function App() {
       })
     ) {
       if (!changed) notify('Sessão atualizada em outra aba.')
-      else if (type === 'finish') notify('Sessão salva!')
       else if (type === 'discard') notify('Sessão descartada.')
-      if (type === 'finish' || type === 'discard') {
+      if (type === 'discard') {
         close()
         setFocus(false)
       }
@@ -452,7 +505,12 @@ function App() {
           </button>
         </Modal>
       )}
-      {message && (
+      {syncing && (
+        <div className="toast saving" role="status">
+          Salvando no aparelho…
+        </div>
+      )}
+      {message && !syncing && (
         <div className="toast" role="status">
           <CheckCircle2 />
           {message}

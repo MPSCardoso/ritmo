@@ -34,6 +34,12 @@ No Windows, use `py -m http.server 4173 --bind 127.0.0.1 --directory dist`. Abra
 
 Para instalar no celular, abra o [Ritmo](https://mpscardoso.github.io/ritmo/) pelo navegador do aparelho. A instalação requer HTTPS ou a origem local do próprio aparelho. O endereço 127.0.0.1 sempre aponta para o dispositivo que o acessa. Para testar no Android com um computador e depuração USB já autorizada, é possível usar `adb reverse tcp:4173 tcp:4173` e abrir o mesmo endereço no Chrome do celular.
 
+### Atualizar no Android
+
+Abra o Ritmo com internet e consulte a versão no fim de **Configurações**. Se a versão ainda for antiga, feche as janelas do Ritmo no Chrome e na lista de aplicativos recentes, aguarde alguns segundos e abra de novo pelo ícone. Preserve os dados do site para manter as sessões. Antes de remover o aplicativo, exporte um backup JSON.
+
+Se o cronômetro tiver ficado ligado por engano, finalize a sessão e toque nela para ajustar o horário de fim. A correção recalcula os totais.
+
 ## Estudar e fechar o dia
 
 - Toque em **Iniciar**. Use **Pausar** e **Retomar** entre blocos. **Finalizar** grava a sessão inteira. A lixeira pede confirmação. O botão de expandir ativa o modo foco, e Esc permite sair.
@@ -98,6 +104,7 @@ Vitest usa instantes controlados e IndexedDB em memória. Playwright abre o buil
 
 - `src/study.ts` contém as regras de tempo, calendário e resumo. O visor usa o relógio do dispositivo. As transições persistem os instantes reais, e a soma ocorre antes da apresentação em minutos ou segundos.
 - `src/db.ts` serializa leituras e gravações de cada mudança em uma transação. Um identificador por sessão evita duplicação entre abas. O BroadcastChannel avisa as outras abas.
+- `src/timerJournal.ts` registra temporariamente a ação de pausar, retomar ou finalizar no armazenamento local, junto com os horários e a identificação do intervalo. O visor responde ao toque mesmo se o Chrome atrasar a gravação. O registro temporário é removido depois da confirmação no IndexedDB. Se o navegador bloquear o armazenamento temporário, a gravação usa diretamente o IndexedDB.
 - `src/files.ts` valida o formato JSON v1 e gera o CSV.
 - `src/main.tsx`, `common.tsx`, `forms.tsx`, `reports.tsx` e `style.css` formam a interface React.
 - `scripts/cache.mjs` gera o service worker com arquivos e versão do build. Os caminhos relativos permitem servir em subpastas. Fontes, ícones e respectivas licenças acompanham o pacote. Para recriar os PNGs, execute `node scripts/icons.mjs`.

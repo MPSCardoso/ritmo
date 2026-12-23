@@ -1416,3 +1416,23 @@ textarea.summary {
     padding-bottom: 12px;
   }
 }
+.controls button {
+  touch-action: manipulation;
+}
+.controls button svg,
+.timerPanel::before,
+.dial,
+.toast {
+  pointer-events: none;
+}
+.saving {
+  animation: show-saving 0.1s 0.4s backwards;
+}
+@keyframes show-saving {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,3 +1,4 @@
+import { version } from '../package.json'
 import { useEffect, useRef, useState } from 'react'
 import {
   Plus,
@@ -509,6 +510,7 @@ export function Settings({
               : 'Uso offline ainda não confirmado. Confira a conexão e o suporte do navegador.'}
         </small>
         <small>Horário de Brasília · Semana de segunda a domingo</small>
+        <small>Ritmo {version}</small>
       </div>
     </Modal>
   )

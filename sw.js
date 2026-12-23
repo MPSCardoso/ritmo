@@ -1,4 +1,4 @@
-const files=["./192.png","./512.png","./apple.png","./assets/index-CAXhGPwR.js","./assets/index-DXU0afPd.css","./assets/inter-latin-wght-normal-B-_oQOMI.woff2","./assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","./icon.svg","./index.html","./manifest.webmanifest","./maskable.png"], version="f4b2695c18c4e201";
+const files=["./192.png","./512.png","./apple.png","./assets/index-CNlfpKfU.css","./assets/index-gAGbv2lo.js","./assets/inter-latin-wght-normal-B-_oQOMI.woff2","./assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","./icon.svg","./index.html","./manifest.webmanifest","./maskable.png"], version="d209d3fe73011add";
 const prefix = 'ritmo:' + self.registration.scope + ':'
 const name = prefix + version
 self.addEventListener('install', (event) => {

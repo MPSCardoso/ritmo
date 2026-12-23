@@ -1,5 +1,7 @@
 # Ritmo
 
+[**Abrir o Ritmo no GitHub Pages**](https://mpscardoso.github.io/ritmo/)
+
 Cronômetro de estudos em português do Brasil para acompanhar o tempo líquido de preparação para a ANPD. Funciona sem conta, anúncios, rastreamento, servidor de aplicação ou APIs de terceiros. O repositório inclui o código e os testes. O build gera a versão estática em `dist/`.
 
 ## Rodar o projeto do GitHub
@@ -30,7 +32,7 @@ No Windows, use `py -m http.server 4173 --bind 127.0.0.1 --directory dist`. Abra
 2. No Chrome ou Edge de computador, use o ícone de instalação da barra de endereços ou **Instalar aplicativo** no menu. No Chrome de Android, use **Adicionar à tela inicial** e depois **Instalar**, quando disponível.
 3. Reabra pelo atalho. O cronômetro, o histórico, os relatórios e os backups funcionam sem rede após a preparação do cache.
 
-A instalação requer HTTPS ou a origem local do próprio aparelho. O endereço 127.0.0.1 sempre aponta para o dispositivo que o acessa. Para testar no Android com um computador e depuração USB já autorizada, é possível usar `adb reverse tcp:4173 tcp:4173` e abrir o mesmo endereço no Chrome do celular. A entrega não inclui hospedagem pública.
+Para instalar no celular, abra o [Ritmo](https://mpscardoso.github.io/ritmo/) pelo navegador do aparelho. A instalação requer HTTPS ou a origem local do próprio aparelho. O endereço 127.0.0.1 sempre aponta para o dispositivo que o acessa. Para testar no Android com um computador e depuração USB já autorizada, é possível usar `adb reverse tcp:4173 tcp:4173` e abrir o mesmo endereço no Chrome do celular.
 
 ## Estudar e fechar o dia
 
@@ -61,6 +63,10 @@ Os registros ficam no IndexedDB deste navegador e desta origem. Computador e cel
 - **Configurações → Exportar backup JSON** guarda uma cópia versionada das sessões, matérias, metas, tema, rascunho e eventual sessão em andamento. Guarde o arquivo em local seguro. O JSON e o CSV contêm notas em texto simples.
 - **Restaurar backup JSON** valida o arquivo antes da confirmação. Finalize ou descarte uma sessão pendente no destino primeiro. As sessões e matérias são combinadas. Se o ID já existe, a versão local da sessão prevalece. Metas, tema e rascunho vêm do arquivo. Uma sessão em execução no backup continuará contando desde o início original. Para migrar de aparelho, prefira finalizar antes de exportar.
 - **Exportar sessões em CSV** gera uma linha por intervalo salvo em UTF-8, com separador ponto e vírgula, horários de Brasília, duração e tempo líquido em milissegundos. Anki tem tempo líquido zero. Para obter horas decimais, divida os milissegundos por 3.600.000. O CSV serve para análise, e o JSON para restauração.
+
+## Atualizar o GitHub Pages
+
+A branch `main` contém o código-fonte. O GitHub Pages serve a raiz da branch `gh-pages`. Para atualizar o aplicativo depois de testar uma mudança, gere o build e substitua o conteúdo de `gh-pages` pelos arquivos de `dist/`, mantendo o arquivo vazio `.nojekyll`. Faça commit e envie a branch. Alterações somente em `main` não atualizam o site.
 
 ## Desenvolvimento e validação
 
